@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>湛藍呼吸：空氣品質專題探討</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;700&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --ghibli-blue: #a8dadc;
+            --ghibli-green: #457b9d;
+            --ghibli-yellow: #f1faee;
+            --ghibli-brown: #1d3557;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(to bottom, #0b1e3b 0%, #1c3b5a 100%);
+            color: #f1faee;
+            font-family: 'Noto Serif TC', serif;
+            overflow-x: hidden;
+        }
+
+        /* 背景畫布 */
+        #star-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* 吉卜力標題風格 */
+        .ghibli-title {
+            font-family: 'Zhi+Mang+Xing', cursive;
+            font-size: 4.5rem;
+            text-shadow: 3px 3px 10px rgba(0, 0, 0, 0.5);
+            letter-spacing: 0.2rem;
+        }
+
+        /* 內容卡片樣式 */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        /* 自定義按鈕 */
+        .ghibli-btn {
+            background: #e63946;
+            color: white;
+            padding: 12px 32px;
+            border-radius: 50px;
+            font-weight: bold;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(230, 57, 70, 0.4);
+            border: 2px solid transparent;
+        }
+
+        .ghibli-btn:hover {
+            background: #f1faee;
+            color: #e63946;
+            border-color: #e63946;
+            transform: scale(1.05);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translatey(0px); }
+            50% { transform: translatey(-15px); }
+            100% { transform: translatey(0px); }
+        }
+
+        .aqi-indicator {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        /* 滾動條美化 */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0b1e3b; }
+        ::-webkit-scrollbar-thumb { background: #457b9d; border-radius: 10px; }
+    </style>
+</head>
+<body>
+
+    <canvas id="star-canvas"></canvas>
+
+    <!-- 導覽列 -->
+    <nav class="p-6 flex justify-between items-center max-w-6xl mx-auto relative z-10">
+        <div class="text-2xl font-bold tracking-widest text-blue-200">期末專題：空氣與生命的對話</div>
+        <div class="space-x-8 text-sm font-medium">
+            <a href="#about" class="hover:text-red-300 transition">專題介紹</a>
+            <a href="#analysis" class="hover:text-red-300 transition">數據分析</a>
+            <a href="#download" class="hover:text-red-300 transition">檔案下載</a>
+        </div>
+    </nav>
+
+    <!-- 主視覺區 -->
+    <header class="min-h-screen flex flex-col justify-center items-center text-center px-4 relative z-10">
+        <div class="floating mb-8">
+             <div class="w-64 h-64 bg-blue-400 bg-opacity-20 rounded-full flex items-center justify-center border-2 border-blue-200 border-dashed">
+                <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="text-blue-100 opacity-80">
+                    <path d="M17.5 19c.7 0 1.2-.6 1.2-1.3 0-.1 0-.2-.1-.4-.1-.3-.4-.5-.7-.7-.3-.2-.5-.4-.6-.7-.1-.3-.1-.6-.1-.9 0-.4-.2-.8-.6-1-.4-.2-1-.2-1.4 0-.4.2-.6.6-.6 1 0 .3-.1.6-.3.9-.2.3-.4.5-.7.7-.3.2-.5.4-.6.7-.1.2-.1.3-.1.4 0 .7.5 1.3 1.2 1.3h3.5Z"/>
+                    <path d="M10.5 14.5c.7 0 1.2-.6 1.2-1.3 0-.1 0-.2-.1-.4-.1-.3-.4-.5-.7-.7-.3-.2-.5-.4-.6-.7-.1-.3-.1-.6-.1-.9 0-.4-.2-.8-.6-1-.4-.2-1-.2-1.4 0-.4.2-.6.6-.6 1 0 .3-.1.6-.3.9-.2.3-.4.5-.7.7-.3.2-.5.4-.6.7-.1.2-.1.3-.1.4 0 .7.5 1.3 1.2 1.3h3.5Z"/>
+                    <path d="M14.5 9c.7 0 1.2-.6 1.2-1.3 0-.1 0-.2-.1-.4-.1-.3-.4-.5-.7-.7-.3-.2-.5-.4-.6-.7-.1-.3-.1-.6-.1-.9 0-.4-.2-.8-.6-1-.4-.2-1-.2-1.4 0-.4.2-.6.6-.6 1 0 .3-.1.6-.3.9-.2.3-.4.5-.7.7-.3.2-.5.4-.6.7-.1.2-.1.3-.1.4 0 .7.5 1.3 1.2 1.3h3.5Z"/>
+                </svg>
+             </div>
+        </div>
+        <h1 class="ghibli-title mb-4">湛藍呼吸</h1>
+        <p class="text-xl text-blue-100 max-w-2xl leading-relaxed italic opacity-90">「如果風是有顏色的，我們能否看見那被塵埃遮蔽的蔚藍？」</p>
+        <div class="mt-12 animate-bounce">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 13 5 5 5-5M7 6l5 5 5-5"/></svg>
+        </div>
+    </header>
+
+    <!-- 專題介紹 -->
+    <section id="about" class="py-24 px-6 max-w-5xl mx-auto relative z-10">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+            <div class="glass-card p-10">
+                <h2 class="text-3xl font-bold mb-6 text-red-300 border-b border-red-300 pb-2 inline-block">專題起源</h2>
+                <p class="text-lg leading-loose text-gray-200">
+                    在繁忙的城市中，我們往往忽略了最基本的存在——空氣。本專題旨在透過科學數據分析，探討台灣各地的空氣品質變化。
+                    我們希望結合科技的力量，像吉卜力電影中的主角一樣，用純真且嚴謹的眼光，守護這片我們賴以生存的藍天。
+                </p>
+            </div>
+            <div class="space-y-6">
+                <div class="glass-card p-6 flex items-center gap-4">
+                    <div class="bg-yellow-400 p-3 rounded-full text-blue-900 shadow-lg">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20M12 2v20M4.93 4.93l14.14 14.14M4.93 19.07L19.07 4.93"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">觀測點位</h4>
+                        <p class="text-sm text-gray-300">全國 76 個自動監測站實時數據</p>
+                    </div>
+                </div>
+                <div class="glass-card p-6 flex items-center gap-4">
+                    <div class="bg-blue-400 p-3 rounded-full text-blue-900 shadow-lg">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold">分析週期</h4>
+                        <p class="text-sm text-gray-300">涵蓋四季變化，對比氣候與工業影響</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 數據概覽區 -->
+    <section id="analysis" class="py-24 bg-white bg-opacity-5 relative z-10">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl font-bold mb-4">空氣品質指標 (AQI)</h2>
+                <p class="text-blue-200">我們監測的關鍵指標與健康影響</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                <div class="glass-card p-8 border-t-4 border-green-400">
+                    <div class="aqi-indicator bg-green-400 mb-4"></div>
+                    <h3 class="text-2xl font-bold mb-2">0 - 50 良好</h3>
+                    <p class="text-gray-300 text-sm">此時天空最為清澈，如同山間的微風。非常適合戶外活動。</p>
+                </div>
+                <div class="glass-card p-8 border-t-4 border-yellow-400">
+                    <div class="aqi-indicator bg-yellow-400 mb-4"></div>
+                    <h3 class="text-2xl font-bold mb-2">51 - 100 普通</h3>
+                    <p class="text-gray-300 text-sm">空氣中帶有些許塵埃。極少數敏感族群可能產生不適感。</p>
+                </div>
+                <div class="glass-card p-8 border-t-4 border-red-500">
+                    <div class="aqi-indicator bg-red-500 mb-4"></div>
+                    <h3 class="text-2xl font-bold mb-2">101+ 不良</h3>
+                    <p class="text-gray-300 text-sm">霧霾籠罩。應減少戶外活動，注意保護呼吸系統健康。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 檔案下載區 -->
+    <section id="download" class="py-32 text-center relative z-10">
+        <div class="glass-card max-w-3xl mx-auto p-12 relative overflow-hidden">
+            <div class="absolute -top-10 -right-10 w-40 h-40 bg-red-400 opacity-10 rounded-full"></div>
+            
+            <h2 class="text-3xl font-bold mb-6 italic">「種下一顆種子，等待它長成大樹」</h2>
+            <p class="text-gray-300 mb-10 leading-relaxed">
+                本專題的完整執行程式（包含數據抓取、模型預測及圖表生成）已打包。
+                點擊下方按鈕即可下載專案原始碼與執行檔。
+            </p>
+            
+            <div class="flex flex-col md:flex-row justify-center gap-6">
+                <button class="ghibli-btn" onclick="simulateDownload('AirQuality_Project_Main.exe')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                    下載專案執行檔 (.exe)
+                </button>
+                <button class="ghibli-btn bg-blue-600 shadow-blue-500/40" onclick="simulateDownload('SourceCode.zip')">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>
+                    檢視原始碼 (.zip)
+                </button>
+            </div>
+            
+            <div id="status-msg" class="mt-6 text-sm text-yellow-300 h-4 font-bold"></div>
+        </div>
+    </section>
+
+    <!-- 頁尾 -->
+    <footer class="py-12 border-t border-white border-opacity-10 text-center text-sm text-gray-400 relative z-10">
+        <p>© 2024 高中自然科學期末專題組 - 守護天空的呼吸</p>
+        <p class="mt-2 italic">「即便在灰暗的森林裡，也要尋找那一抹翠綠。」</p>
+    </footer>
+
+    <script>
+        // --- 星空與流星動畫 ---
+        const canvas = document.getElementById('star-canvas');
+        const ctx = canvas.getContext('2d');
+        let stars = [];
+        let meteors = [];
+
+        // 初始化背景星星
+        function initStars() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            stars = [];
+            for (let i = 0; i < 200; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    size: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    blinkSpeed: Math.random() * 0.02 + 0.005
+                });
+            }
+        }
+
+        // 流星類別
+        class Meteor {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = -20; // 從螢幕上方外面開始
+                this.length = Math.random() * 80 + 50; // 流星尾巴長度
+                this.speed = Math.random() * 6 + 4; // 下落速度
+                this.opacity = 1;
+                this.width = Math.random() * 2 + 1;
+            }
+
+            draw() {
+                ctx.save();
+                ctx.beginPath();
+                // 建立漸層色作為拖尾效果
+                const gradient = ctx.createLinearGradient(this.x, this.y, this.x - this.length, this.y + this.length);
+                gradient.addColorStop(0, `rgba(255, 255, 255, ${this.opacity})`);
+                gradient.addColorStop(1, 'rgba(255, 255, 255, 0)');
+                
+                ctx.strokeStyle = gradient;
+                ctx.lineWidth = this.width;
+                ctx.lineCap = 'round';
+                ctx.moveTo(this.x, this.y);
+                ctx.lineTo(this.x - this.length, this.y + this.length);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            update() {
+                this.x += this.speed; // 往右斜下移動
+                this.y += this.speed;
+                this.opacity -= 0.01; // 慢慢消失
+
+                if (this.opacity <= 0 || this.y > canvas.height || this.x > canvas.width) {
+                    this.reset();
+                    // 隨機延遲出現，不要讓流星太頻繁
+                    this.opacity = -Math.random() * 10; 
+                }
+            }
+        }
+
+        // 初始化流星 (數量不多才有驚喜感)
+        function initMeteors() {
+            meteors = [];
+            for (let i = 0; i < 3; i++) {
+                const m = new Meteor();
+                m.opacity = -Math.random() * 5; // 初始負透明度代表延遲出現
+                meteors.push(m);
+            }
+        }
+
+        function drawFrame() {
+            // 清除畫布，但保留一點點透明度可以做出微弱的拖影效果（可選）
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製星星
+            ctx.fillStyle = "white";
+            stars.forEach(star => {
+                ctx.globalAlpha = Math.abs(Math.sin(star.opacity));
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
+                ctx.fill();
+                star.opacity += star.blinkSpeed;
+            });
+
+            // 繪製與更新流星
+            ctx.globalAlpha = 1;
+            meteors.forEach(meteor => {
+                if (meteor.opacity > 0) {
+                    meteor.draw();
+                }
+                meteor.update();
+            });
+
+            requestAnimationFrame(drawFrame);
+        }
+
+        // 監聽視窗縮放
+        window.addEventListener('resize', () => {
+            initStars();
+            // 不重置流星，只調整畫布大小
+        });
+
+        // --- 模擬下載功能 ---
+        function simulateDownload(filename) {
+            const status = document.getElementById('status-msg');
+            status.innerText = `🌌 正在從雲端抓取 ${filename}...`;
+            
+            setTimeout(() => {
+                status.innerText = `✨ ${filename} 已成功準備，祝專題順利！`;
+            }, 1500);
+
+            setTimeout(() => {
+                status.innerText = "";
+            }, 5000);
+        }
+
+        // 初始化執行
+        window.onload = () => {
+            initStars();
+            initMeteors();
+            drawFrame();
+        };
+    </script>
+</body>
+</html>
